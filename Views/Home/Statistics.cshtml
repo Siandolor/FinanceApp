@@ -1,0 +1,173 @@
+@model FinanceApp.ViewModels.StatsViewModel
+
+@{
+// ----------------------------------------------------------
+//  VIEW: Statistics.cshtml
+//  DESCRIPTION:
+//  Displays overall and filtered financial statistics.
+//  Includes filters for date range and category selection,
+//  summary cards with income/expense data, and a bar chart
+//  visualizing the top 5 entries by amount.
+// ----------------------------------------------------------
+ViewData["Title"] = "Statistics";
+bool hasFilters = Model.FromDate.HasValue || Model.ToDate.HasValue || Model.CategoryId.HasValue;
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<!-- FILTER FORM -->
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-3">
+        <label class="form-label">From Date</label>
+        <input type="date" class="form-control" name="fromDate" value="@(Model.FromDate?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">To Date</label>
+        <input type="date" class="form-control" name="toDate" value="@(Model.ToDate?.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Category</label>
+        <select class="form-select" name="categoryId">
+            <option value="">All</option>
+            @foreach (var cat in Model.Categories)
+            {
+            if (Model.CategoryId.HasValue && Model.CategoryId.ToString() == cat.Value)
+            {
+            <option value="@cat.Value" selected>@cat.Text</option>
+            }
+            else
+            {
+            <option value="@cat.Value">@cat.Text</option>
+            }
+            }
+        </select>
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary me-2">Filter</button>
+        <a href="@Url.Action("Statistics", "Home")" class="btn btn-secondary">Reset</a>
+    </div>
+</form>
+
+<!-- ACTIVE FILTERS INFO -->
+@if (hasFilters)
+{
+<div class="alert alert-info mb-4">
+    <strong>Active Filters:</strong>
+    @if (Model.FromDate.HasValue)
+    {
+    <span>From <strong>@Model.FromDate.Value.ToString("dd.MM.yyyy")</strong></span>
+    }
+    @if (Model.ToDate.HasValue)
+    {
+    <span> to <strong>@Model.ToDate.Value.ToString("dd.MM.yyyy")</strong></span>
+    }
+    @if (Model.CategoryId.HasValue)
+    {
+    var cat = Model.Categories.FirstOrDefault(c => c.Value == Model.CategoryId.ToString());
+    if (cat != null)
+    {
+    <span> | Category: <strong>@cat.Text</strong></span>
+    }
+    }
+</div>
+}
+
+<!-- STATISTICS CARDS -->
+<div class="row mb-4">
+    <!-- OVERALL STATISTICS -->
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-light fw-bold">Overview (Total)</div>
+            <div class="card-body">
+                <p>Total Income Count: <strong>@Model.TotalIncomeCount</strong></p>
+                <p>Total Income Sum: <strong>@Model.TotalIncomeSum.ToString("N2") €</strong></p>
+                <p>Average Income: <strong>@Model.AverageIncome.ToString("N2") €</strong></p>
+                <hr />
+                <p>Total Expense Count: <strong>@Model.TotalExpenseCount</strong></p>
+                <p>Total Expense Sum: <strong>@Model.TotalExpenseSum.ToString("N2") €</strong></p>
+                <p>Average Expense: <strong>@Model.AverageExpense.ToString("N2") €</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTERED STATISTICS -->
+    <div class="col-md-6">
+        <div class="card mb-3">
+            <div class="card-header bg-light fw-bold">Overview (Filtered)</div>
+            <div class="card-body">
+                <p>Filtered Income Count: <strong>@Model.FilterIncomeCount</strong></p>
+                <p>Filtered Income Sum: <strong>@Model.FilterIncomeSum.ToString("N2") €</strong></p>
+                <p>Average Filtered Income: <strong>@Model.FilterAverageIncome.ToString("N2") €</strong></p>
+                <hr />
+                <p>Filtered Expense Count: <strong>@Model.FilterExpenseCount</strong></p>
+                <p>Filtered Expense Sum: <strong>@Model.FilterExpenseSum.ToString("N2") €</strong></p>
+                <p>Average Filtered Expense: <strong>@Model.FilterAverageExpense.ToString("N2") €</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOP 5 ENTRIES CHART -->
+<h3>Top 5 Entries</h3>
+<canvas id="topChart" width="400" height="200"></canvas>
+
+@section Scripts {
+<script>
+    // ----------------------------------------------------------
+    //  CHART INITIALIZATION
+    //  Displays the top 5 entries as a bar chart using Chart.js
+    // ----------------------------------------------------------
+    (function() {
+        const labels = @Html.Raw(JsonSerializer.Serialize(Model.TopEntries.Select(e => e.Description ?? "(no description text)")));
+        const data = @Html.Raw(JsonSerializer.Serialize(Model.TopEntries.Select(e => e.IsIncome ? e.Amount : -e.Amount)));
+        const colors = @Html.Raw(JsonSerializer.Serialize(Model.TopEntries.Select(e => e.Category != null ? e.Category.Color : "#abcdef")));
+        const ctx = document.getElementById('topChart').getContext('2d');
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Amount',
+                    data: data,
+                    backgroundColor: colors,
+                    borderColor: colors,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Amount (€)' },
+                        ticks: {
+                            callback: function(value) {
+                                return new Intl.NumberFormat('de-DE', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                }).format(value) + ' €';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.parsed.y;
+                                const formatted = new Intl.NumberFormat('de-DE', {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                }).format(Math.abs(value));
+                                const prefix = value >= 0 ? '+' : '-';
+                                return `${prefix}${formatted} €`;
+                            }
+                        }
+                    },
+                    legend: { display: false }
+                }
+            }
+        });
+    })();
+</script>
+}

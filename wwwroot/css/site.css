@@ -1,0 +1,9 @@
+/* Custom styles for the Finanzverwaltung application */
+
+body {
+    padding-bottom: 20px;
+}
+
+.badge {
+    font-size: 0.9rem;
+}

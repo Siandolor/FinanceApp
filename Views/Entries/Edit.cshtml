@@ -1,0 +1,88 @@
+@model FinanceApp.Models.Entry
+
+@{
+    // ----------------------------------------------------------
+    //  VIEW: Edit.cshtml
+    //  DESCRIPTION:
+    //  View for editing an existing financial entry (income or expense).
+    //  Allows modification of amount, date, description, type,
+    //  and category. Displays validation messages for all fields.
+    // ----------------------------------------------------------
+    ViewData["Title"] = "Edit Entry";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Edit" method="post">
+    <!-- Hidden field for entry ID -->
+    <input type="hidden" asp-for="Id" />
+
+    <!-- Validation summary for all model errors -->
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <!-- AMOUNT INPUT -->
+    <div class="mb-3">
+        <label asp-for="Amount" class="form-label">Amount</label>
+        <input asp-for="Amount" class="form-control" type="number" />
+        <span asp-validation-for="Amount" class="text-danger"></span>
+    </div>
+
+    <!-- DATE INPUT -->
+    <div class="mb-3">
+        <label asp-for="Date" class="form-label">Date</label>
+        <input asp-for="Date" class="form-control" type="date" />
+        <span asp-validation-for="Date" class="text-danger"></span>
+    </div>
+
+    <!-- DESCRIPTION INPUT -->
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">Description</label>
+        <input asp-for="Description" class="form-control" />
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <!-- TYPE SELECTION: INCOME OR EXPENSE -->
+    <div class="mb-3">
+        <label class="form-label">Type</label>
+        <div class="form-check">
+            @if (Model.IsIncome)
+            {
+                <input class="form-check-input" type="radio" asp-for="IsIncome" value="true" checked />
+            }
+            else
+            {
+                <input class="form-check-input" type="radio" asp-for="IsIncome" value="true" />
+            }
+            <label class="form-check-label">Income</label>
+        </div>
+        <div class="form-check">
+            @if (!Model.IsIncome)
+            {
+                <input class="form-check-input" type="radio" asp-for="IsIncome" value="false" checked />
+            }
+            else
+            {
+                <input class="form-check-input" type="radio" asp-for="IsIncome" value="false" />
+            }
+            <label class="form-check-label">Expense</label>
+        </div>
+    </div>
+
+    <!-- CATEGORY SELECTION -->
+    <div class="mb-3">
+        <label asp-for="CategoryId" class="form-label">Category</label>
+        <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId">
+            <option value="">-- Select Category --</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger"></span>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">Cancel</a>
+</form>
+
+<!-- CLIENT-SIDE VALIDATION SCRIPTS -->
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

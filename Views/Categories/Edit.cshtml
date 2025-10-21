@@ -1,0 +1,45 @@
+@model FinanceApp.Models.Category
+
+@{
+    // ----------------------------------------------------------
+    //  VIEW: Edit.cshtml
+    //  DESCRIPTION:
+    //  View for editing an existing financial category.
+    //  Allows modification of the category name and color (hex format),
+    //  and provides validation for both fields.
+    // ----------------------------------------------------------
+    ViewData["Title"] = "Edit Category";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Edit" method="post">
+    <!-- Hidden field for category ID -->
+    <input type="hidden" asp-for="Id" />
+
+    <!-- Validation summary for all model errors -->
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <!-- CATEGORY NAME INPUT -->
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label">Name</label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <!-- CATEGORY COLOR INPUT -->
+    <div class="mb-3">
+        <label asp-for="Color" class="form-label">Color (Hex)</label>
+        <input asp-for="Color" class="form-control" type="text" />
+        <span asp-validation-for="Color" class="text-danger"></span>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+<!-- CLIENT-SIDE VALIDATION SCRIPTS -->
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

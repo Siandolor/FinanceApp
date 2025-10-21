@@ -1,0 +1,58 @@
+@model FinanceApp.Models.Category
+
+@{
+    // ----------------------------------------------------------
+    //  VIEW: Delete.cshtml
+    //  DESCRIPTION:
+    //  Confirmation view for deleting a financial category.
+    //  If the category contains linked entries, the user must
+    //  select another category to reassign those entries before
+    //  deletion can proceed.
+    // ----------------------------------------------------------
+    ViewData["Title"] = "Delete Category";
+    var otherCategories = ViewBag.OtherCategories as List<SelectListItem>;
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<h4>Are you sure you want to delete the category "@Model.Name"?</h4>
+
+@if (Model.Entries.Any())
+{
+    <!-- Warning message if category is linked to existing entries -->
+    <div class="alert alert-warning">
+        <p>
+            There are @Model.Entries.Count entries associated with this category.  
+            Please select another category to which these entries should be reassigned.
+        </p>
+    </div>
+}
+
+<form asp-action="DeleteConfirmed" method="post">
+    <!-- Hidden field for category ID -->
+    <input type="hidden" asp-for="Id" />
+
+    @if (Model.Entries.Any())
+    {
+        <!-- Dropdown for selecting a reassignment category -->
+        <div class="mb-3">
+            <label class="form-label">New Category</label>
+            <select class="form-select" name="newCategoryId">
+                <option value="">-- Select category --</option>
+                @foreach (var item in otherCategories)
+                {
+                    <option value="@item.Value">@item.Text</option>
+                }
+            </select>
+        </div>
+    }
+
+    <!-- Action buttons -->
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+<!-- Client-side validation scripts -->
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

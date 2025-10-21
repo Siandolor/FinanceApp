@@ -1,0 +1,44 @@
+@model FinanceApp.Models.Entry
+
+@{
+    // ----------------------------------------------------------
+    //  VIEW: Delete.cshtml
+    //  DESCRIPTION:
+    //  Confirmation view for deleting a specific financial entry.
+    //  Displays all entry details (date, amount, type, category,
+    //  description) before the user confirms deletion.
+    // ----------------------------------------------------------
+    ViewData["Title"] = "Delete Entry";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<h4>Are you sure you want to delete this entry?</h4>
+
+<!-- Display entry details -->
+<dl class="row">
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">@Model.Date.ToString("dd/MM/yyyy")</dd>
+
+    <dt class="col-sm-3">Amount</dt>
+    <dd class="col-sm-9">@((Model.IsIncome ? "+" : "-") + Model.Amount.ToString("N2") + " €")</dd>
+
+    <dt class="col-sm-3">Type</dt>
+    <dd class="col-sm-9">@(Model.IsIncome ? "Income" : "Expense")</dd>
+
+    <dt class="col-sm-3">Category</dt>
+    <dd class="col-sm-9">@Model.Category?.Name</dd>
+
+    <dt class="col-sm-3">Description</dt>
+    <dd class="col-sm-9">@Model.Description</dd>
+</dl>
+
+<!-- Confirmation form -->
+<form asp-action="Delete" method="post">
+    <!-- Hidden field for entry ID -->
+    <input type="hidden" asp-for="Id" />
+
+    <!-- Action buttons -->
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" asp-controller="Home" class="btn btn-secondary">Cancel</a>
+</form>

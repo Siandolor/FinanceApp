@@ -1,0 +1,39 @@
+@model FinanceApp.Models.Entry
+
+@{
+    // ----------------------------------------------------------
+    //  VIEW: Details.cshtml
+    //  DESCRIPTION:
+    //  Displays detailed information for a specific financial entry.
+    //  Shows date, amount, type (income/expense), category, and
+    //  optional description. Includes navigation options to edit
+    //  the entry or return to the home page.
+    // ----------------------------------------------------------
+    ViewData["Title"] = "Entry Details";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<!-- Entry details in definition list format -->
+<dl class="row">
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">@Model.Date.ToString("dd/MM/yyyy")</dd>
+
+    <dt class="col-sm-3">Amount</dt>
+    <dd class="col-sm-9">@((Model.IsIncome ? "+" : "-") + Model.Amount.ToString("N2") + " €")</dd>
+
+    <dt class="col-sm-3">Type</dt>
+    <dd class="col-sm-9">@(Model.IsIncome ? "Income" : "Expense")</dd>
+
+    <dt class="col-sm-3">Category</dt>
+    <dd class="col-sm-9">@Model.Category?.Name</dd>
+
+    <dt class="col-sm-3">Description</dt>
+    <dd class="col-sm-9">@Model.Description</dd>
+</dl>
+
+<!-- Action buttons -->
+<p>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Back</a>
+</p>
